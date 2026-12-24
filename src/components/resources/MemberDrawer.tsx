@@ -1,0 +1,15 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { SlideOverDrawer } from '../ui/SlideOverDrawer'
+import type { TeamMember } from '../../types/gantt'
+import { generateId } from '../../utils/ganttEngine'
+interface MemberDrawerProps { open: boolean; member: TeamMember | null; onClose: () => void; onSave: (member: TeamMember, editing: boolean) => boolean }
+export function MemberDrawer({ open, member, onClose, onSave }: MemberDrawerProps) {
+  const blank = (): TeamMember => ({ id: generateId('mbr'), name: '', roleTitle: '', email: '', department: '', weeklyCapacityHours: 40, hourlyRate: 0, active: true })
+  const [form, setForm] = useState<TeamMember>(member ?? blank()); const [error, setError] = useState('')
+  useEffect(() => { setForm(member ?? blank()); setError('') }, [member, open])
+  const set = <K extends keyof TeamMember>(key: K, value: TeamMember[K]): void => setForm(current => ({ ...current, [key]: value }))
+  const submit = (event: FormEvent<HTMLFormElement>): void => { event.preventDefault(); if (onSave(form, Boolean(member))) onClose(); else setError('Não foi possível salvar. Verifique o e-mail e os valores informados.') }
+  return <SlideOverDrawer open={open} title={member ? 'Editar membro' : 'Novo membro'} description="Cadastro de capacidade e custo de equipe" onClose={onClose} footer={<><button onClick={onClose} className="h-8 rounded-md border border-zinc-200 bg-white px-3 text-xs">Cancelar</button><button form="member-form" className="h-8 rounded-md bg-zinc-900 px-3 text-xs font-medium text-white">Salvar alterações</button></>}>
+    <form id="member-form" onSubmit={submit} className="grid grid-cols-2 gap-3">{([['Nome', 'name'], ['Cargo', 'roleTitle'], ['E-mail', 'email'], ['Departamento', 'department']] as const).map(([label, key]) => <label key={key} className="text-xs font-medium text-zinc-700">{label}<input required type={key === 'email' ? 'email' : 'text'} value={form[key]} onChange={event => set(key, event.target.value)} className="mt-1 h-9 w-full rounded-md border border-zinc-200 px-2 text-[13px]" /></label>)}<label className="text-xs font-medium text-zinc-700">Capacidade semanal (h)<input required type="number" min="0" value={form.weeklyCapacityHours} onChange={event => set('weeklyCapacityHours', Number(event.target.value))} className="mt-1 h-9 w-full rounded-md border border-zinc-200 px-2 font-mono text-xs tabular-nums" /></label><label className="text-xs font-medium text-zinc-700">Taxa horária (R$)<input required type="number" min="0" step="0.01" value={form.hourlyRate} onChange={event => set('hourlyRate', Number(event.target.value))} className="mt-1 h-9 w-full rounded-md border border-zinc-200 px-2 font-mono text-xs tabular-nums" /></label><label className="col-span-2 flex items-center gap-2 text-xs text-zinc-700"><input type="checkbox" checked={form.active} onChange={event => set('active', event.target.checked)} />Membro ativo</label>{error && <p className="col-span-2 text-xs text-red-700">{error}</p>}</form>
+  </SlideOverDrawer>
+}

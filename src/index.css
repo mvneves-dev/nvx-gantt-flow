@@ -1,0 +1,21 @@
+@import "tailwindcss";
+:root { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-synthesis: none; text-rendering: optimizeLegibility; }
+body { margin: 0; min-width: 320px; min-height: 100vh; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.font-mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.print-only { display: none; }
+
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  html, body, #root { width: 100%; min-width: 0; min-height: 0; background: #fff !important; }
+  .app-shell { display: block !important; height: auto !important; overflow: visible !important; }
+  .app-main { display: block !important; height: auto !important; overflow: visible !important; }
+  body { color: #18181b; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .print-area { display: block !important; width: 100% !important; overflow: visible !important; }
+  .gantt-scroll { max-height: none !important; overflow: visible !important; }
+  .gantt-board { width: max-content !important; min-width: 100% !important; --day-width: 6px !important; --timeline-width: var(--timeline-width-print) !important; }
+  .gantt-wbs-sticky { position: static !important; }
+  .gantt-row, .gantt-phase-row { break-inside: avoid; }
+  .print-area * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
